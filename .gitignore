@@ -47,3 +47,6 @@ app.*.map.json
 
 # App Store submission working files (screenshots, etc.)
 App申請用/
+
+# Flutter golden test failure outputs
+test/**/failures/
