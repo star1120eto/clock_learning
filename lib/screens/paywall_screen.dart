@@ -1,3 +1,4 @@
+import 'package:clock_learning/widgets/content_width.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:provider/provider.dart';
@@ -22,119 +23,123 @@ class PaywallScreen extends StatelessWidget {
           return _AlreadyPremiumBody(onClose: () => Navigator.pop(context));
         }
         return Scaffold(
-          body: CustomScrollView(
-            slivers: [
-              SliverAppBar(
-                expandedHeight: 220,
-                pinned: true,
-                backgroundColor: const Color(0xFF1565C0),
-                leading: IconButton(
-                  icon: const Icon(Icons.close, color: Colors.white),
-                  onPressed: () => Navigator.pop(context),
-                ),
-                flexibleSpace: FlexibleSpaceBar(
-                  background: Container(
-                    decoration: const BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [Color(0xFF1565C0), Color(0xFF42A5F5)],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
+          body: ContentWidth(
+            maxWidth: 720,
+            fillHeight: true,
+            child: CustomScrollView(
+              slivers: [
+                SliverAppBar(
+                  expandedHeight: 220,
+                  pinned: true,
+                  backgroundColor: const Color(0xFF1565C0),
+                  leading: IconButton(
+                    icon: const Icon(Icons.close, color: Colors.white),
+                    onPressed: () => Navigator.pop(context),
+                  ),
+                  flexibleSpace: FlexibleSpaceBar(
+                    background: Container(
+                      decoration: const BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: [Color(0xFF1565C0), Color(0xFF42A5F5)],
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                        ),
+                      ),
+                      child: const Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          SizedBox(height: 40),
+                          Icon(Icons.stars, color: Colors.amber, size: 64),
+                          SizedBox(height: 12),
+                          Text(
+                            'プレミアムプラン',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 28,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          SizedBox(height: 8),
+                          Text(
+                            'すべてのレベルにちょうせん！',
+                            style: TextStyle(
+                              color: Colors.white70,
+                              fontSize: 16,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                    child: const Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
+                  ),
+                ),
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        SizedBox(height: 40),
-                        Icon(Icons.stars, color: Colors.amber, size: 64),
-                        SizedBox(height: 12),
-                        Text(
-                          'プレミアムプラン',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 28,
-                            fontWeight: FontWeight.bold,
+                        // 特典リスト
+                        _buildFeatureList(),
+                        const SizedBox(height: 32),
+                        // 価格カード
+                        if (service.isLoading)
+                          const Center(
+                            child: Padding(
+                              padding: EdgeInsets.all(32),
+                              child: CircularProgressIndicator(),
+                            ),
+                          )
+                        else if (!service.storeAvailable)
+                          _buildStoreUnavailableMessage()
+                        else
+                          _buildPriceSection(context, service),
+                        const SizedBox(height: 16),
+                        // エラーメッセージ
+                        if (service.purchaseError != null)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 8),
+                            child: Text(
+                              service.purchaseError!,
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                color: Colors.red,
+                                fontSize: 14,
+                              ),
+                            ),
+                          ),
+                        // 購入復元ボタン（Apple審査要件：必須）
+                        TextButton(
+                          onPressed: () => _onRestoreTap(context, service),
+                          child: const Text(
+                            'こうにゅうをふくげんする',
+                            style: TextStyle(fontSize: 15),
                           ),
                         ),
-                        SizedBox(height: 8),
-                        Text(
-                          'すべてのレベルにちょうせん！',
+                        // 法的リンク（App Store / Google Play 要件）
+                        _buildLegalLinks(),
+                        const SizedBox(height: 16),
+                        // サブスクリプション説明文（Apple審査要件 3.1.2）
+                        const Text(
+                          'プレミアムプランは自動更新のサブスクリプションです。'
+                          '料金は購入確定時に Apple ID / Google アカウントに請求されます。'
+                          '期間終了の24時間以上前に自動更新を解除しない限り、'
+                          '同じ期間・同じ料金で自動的に更新されます。'
+                          '解約は、iOS は「設定 > ユーザー名 > サブスクリプション」、'
+                          'Android は「Google Play > お支払いと定期購入」から行えます。',
+                          textAlign: TextAlign.center,
                           style: TextStyle(
-                            color: Colors.white70,
-                            fontSize: 16,
+                            color: Colors.grey,
+                            fontSize: 11,
+                            height: 1.5,
                           ),
                         ),
+                        const SizedBox(height: 24),
                       ],
                     ),
                   ),
                 ),
-              ),
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      // 特典リスト
-                      _buildFeatureList(),
-                      const SizedBox(height: 32),
-                      // 価格カード
-                      if (service.isLoading)
-                        const Center(
-                          child: Padding(
-                            padding: EdgeInsets.all(32),
-                            child: CircularProgressIndicator(),
-                          ),
-                        )
-                      else if (!service.storeAvailable)
-                        _buildStoreUnavailableMessage()
-                      else
-                        _buildPriceSection(context, service),
-                      const SizedBox(height: 16),
-                      // エラーメッセージ
-                      if (service.purchaseError != null)
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 8),
-                          child: Text(
-                            service.purchaseError!,
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(
-                              color: Colors.red,
-                              fontSize: 14,
-                            ),
-                          ),
-                        ),
-                      // 購入復元ボタン（Apple審査要件：必須）
-                      TextButton(
-                        onPressed: () => _onRestoreTap(context, service),
-                        child: const Text(
-                          'こうにゅうをふくげんする',
-                          style: TextStyle(fontSize: 15),
-                        ),
-                      ),
-                      // 法的リンク（App Store / Google Play 要件）
-                      _buildLegalLinks(),
-                      const SizedBox(height: 16),
-                      // サブスクリプション説明文（Apple審査要件 3.1.2）
-                      const Text(
-                        'プレミアムプランは自動更新のサブスクリプションです。'
-                        '料金は購入確定時に Apple ID / Google アカウントに請求されます。'
-                        '期間終了の24時間以上前に自動更新を解除しない限り、'
-                        '同じ期間・同じ料金で自動的に更新されます。'
-                        '解約は、iOS は「設定 > ユーザー名 > サブスクリプション」、'
-                        'Android は「Google Play > お支払いと定期購入」から行えます。',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: Colors.grey,
-                          fontSize: 11,
-                          height: 1.5,
-                        ),
-                      ),
-                      const SizedBox(height: 24),
-                    ],
-                  ),
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
         );
       },
@@ -169,9 +174,7 @@ class PaywallScreen extends StatelessWidget {
       ),
     ];
 
-    return Column(
-      children: features.map((f) => _buildFeatureRow(f)).toList(),
-    );
+    return Column(children: features.map((f) => _buildFeatureRow(f)).toList());
   }
 
   Widget _buildFeatureRow(_FeatureItem item) {
@@ -202,10 +205,7 @@ class PaywallScreen extends StatelessWidget {
                 ),
                 Text(
                   item.desc,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    color: Colors.black54,
-                  ),
+                  style: const TextStyle(fontSize: 13, color: Colors.black54),
                 ),
               ],
             ),
@@ -216,19 +216,13 @@ class PaywallScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildPriceSection(
-    BuildContext context,
-    SubscriptionService service,
-  ) {
+  Widget _buildPriceSection(BuildContext context, SubscriptionService service) {
     final yearly = service.yearlyProduct;
     final monthly = service.monthlyProduct;
 
     if (yearly == null && monthly == null) {
       return const Center(
-        child: Text(
-          'プランをよみこんでいます…',
-          style: TextStyle(color: Colors.grey),
-        ),
+        child: Text('プランをよみこんでいます…', style: TextStyle(color: Colors.grey)),
       );
     }
 
@@ -260,10 +254,10 @@ class PaywallScreen extends StatelessWidget {
 
   /// 年額プランの「1か月あたり」相当額。「おとく！」表示の根拠として併記する。
   static String? _perMonthLabel(ProductDetails yearly) => perMonthLabelFor(
-        rawPrice: yearly.rawPrice,
-        currencySymbol: yearly.currencySymbol,
-        formattedPrice: yearly.price,
-      );
+    rawPrice: yearly.rawPrice,
+    currencySymbol: yearly.currencySymbol,
+    formattedPrice: yearly.price,
+  );
 
   Widget _buildStoreUnavailableMessage() {
     return Container(
@@ -293,10 +287,7 @@ class PaywallScreen extends StatelessWidget {
       children: [
         TextButton(
           onPressed: () => _launchUrl(kPrivacyPolicyUrl),
-          child: const Text(
-            'プライバシーポリシー',
-            style: TextStyle(fontSize: 12),
-          ),
+          child: const Text('プライバシーポリシー', style: TextStyle(fontSize: 12)),
         ),
         const Text('・', style: TextStyle(color: Colors.grey)),
         TextButton(
@@ -341,9 +332,7 @@ class PaywallScreen extends StatelessWidget {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          service.isPremium
-              ? 'プレミアムプランを復元しました！'
-              : 'こうにゅうをかくにんしました',
+          service.isPremium ? 'プレミアムプランを復元しました！' : 'こうにゅうをかくにんしました',
         ),
         backgroundColor: service.isPremium ? Colors.green : Colors.grey,
       ),
@@ -370,10 +359,7 @@ class _AlreadyPremiumBody extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        leading: IconButton(
-          icon: const Icon(Icons.close),
-          onPressed: onClose,
-        ),
+        leading: IconButton(icon: const Icon(Icons.close), onPressed: onClose),
         title: const Text('プレミアム'),
       ),
       body: Center(
@@ -442,10 +428,12 @@ class _PriceCard extends StatelessWidget {
           child: ElevatedButton(
             onPressed: onTap,
             style: ElevatedButton.styleFrom(
-              backgroundColor:
-                  isRecommended ? const Color(0xFF1565C0) : Colors.white,
-              foregroundColor:
-                  isRecommended ? Colors.white : const Color(0xFF1565C0),
+              backgroundColor: isRecommended
+                  ? const Color(0xFF1565C0)
+                  : Colors.white,
+              foregroundColor: isRecommended
+                  ? Colors.white
+                  : const Color(0xFF1565C0),
               side: isRecommended
                   ? null
                   : const BorderSide(color: Color(0xFF1565C0), width: 2),

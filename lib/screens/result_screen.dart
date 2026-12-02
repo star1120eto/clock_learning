@@ -1,3 +1,4 @@
+import 'package:clock_learning/widgets/content_width.dart';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -40,7 +41,9 @@ class _ResultScreenState extends State<ResultScreen>
   bool get _allCorrect => widget.incorrectCount == 0;
 
   int get _stickersEarned =>
-      widget.correctCount + (_allCorrect ? 3 : 0) + (widget.isDailyChallenge ? 5 : 0);
+      widget.correctCount +
+      (_allCorrect ? 3 : 0) +
+      (widget.isDailyChallenge ? 5 : 0);
 
   @override
   void initState() {
@@ -64,9 +67,10 @@ class _ResultScreenState extends State<ResultScreen>
     );
 
     _fadeAnim = CurvedAnimation(parent: _entryCtrl, curve: Curves.easeIn);
-    _slideAnim = Tween<double>(begin: 30, end: 0).animate(
-      CurvedAnimation(parent: _entryCtrl, curve: Curves.easeOut),
-    );
+    _slideAnim = Tween<double>(
+      begin: 30,
+      end: 0,
+    ).animate(CurvedAnimation(parent: _entryCtrl, curve: Curves.easeOut));
 
     _entryCtrl.forward();
 
@@ -122,63 +126,65 @@ class _ResultScreenState extends State<ResultScreen>
             ),
           ),
           // ── はなまる紙吹雪（完全正解時） ───
-          if (_allCorrect)
-            _ConfettiOverlay(controller: _confettiCtrl),
+          if (_allCorrect) _ConfettiOverlay(controller: _confettiCtrl),
           // ── メインコンテンツ ────────────────
           SafeArea(
-            child: Column(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.only(top: 4, right: 8),
-                  child: Align(
-                    alignment: Alignment.centerRight,
-                    child: TextButton(
-                      onPressed: () {
-                        Navigator.pop(context);
-                        Navigator.pop(context);
-                      },
-                      child: const Text(
-                        'もどる',
-                        style: TextStyle(color: Colors.black38, fontSize: 15),
+            child: ContentWidth(
+              fillHeight: true,
+              child: Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4, right: 8),
+                    child: Align(
+                      alignment: Alignment.centerRight,
+                      child: TextButton(
+                        onPressed: () {
+                          Navigator.pop(context);
+                          Navigator.pop(context);
+                        },
+                        child: const Text(
+                          'もどる',
+                          style: TextStyle(color: Colors.black38, fontSize: 15),
+                        ),
                       ),
                     ),
                   ),
-                ),
-                Expanded(
-                  child: AnimatedBuilder(
-                    animation: _entryCtrl,
-                    builder: (_, child) => Opacity(
-                      opacity: _fadeAnim.value,
-                      child: Transform.translate(
-                        offset: Offset(0, _slideAnim.value),
-                        child: child,
+                  Expanded(
+                    child: AnimatedBuilder(
+                      animation: _entryCtrl,
+                      builder: (_, child) => Opacity(
+                        opacity: _fadeAnim.value,
+                        child: Transform.translate(
+                          offset: Offset(0, _slideAnim.value),
+                          child: child,
+                        ),
                       ),
-                    ),
-                    child: SingleChildScrollView(
-                      padding: const EdgeInsets.symmetric(horizontal: 24),
-                      child: Column(
-                        children: [
-                          _buildResultTitle(),
-                          const SizedBox(height: 20),
-                          _buildStarRow(),
-                          const SizedBox(height: 20),
-                          _buildScoreCard(),
-                          const SizedBox(height: 16),
-                          // シール獲得バナー
-                          _StickerAwardBanner(
-                            count: _stickersEarned,
-                            isDailyChallenge: widget.isDailyChallenge,
-                            controller: _stickerCtrl,
-                          ),
-                          const SizedBox(height: 24),
-                          _buildButtons(context),
-                          const SizedBox(height: 16),
-                        ],
+                      child: SingleChildScrollView(
+                        padding: const EdgeInsets.symmetric(horizontal: 24),
+                        child: Column(
+                          children: [
+                            _buildResultTitle(),
+                            const SizedBox(height: 20),
+                            _buildStarRow(),
+                            const SizedBox(height: 20),
+                            _buildScoreCard(),
+                            const SizedBox(height: 16),
+                            // シール獲得バナー
+                            _StickerAwardBanner(
+                              count: _stickersEarned,
+                              isDailyChallenge: widget.isDailyChallenge,
+                              controller: _stickerCtrl,
+                            ),
+                            const SizedBox(height: 24),
+                            _buildButtons(context),
+                            const SizedBox(height: 16),
+                          ],
+                        ),
                       ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ],
@@ -317,7 +323,8 @@ class _ResultScreenState extends State<ResultScreen>
               Navigator.pushReplacement(
                 context,
                 MaterialPageRoute(
-                  builder: widget.retryBuilder ??
+                  builder:
+                      widget.retryBuilder ??
                       (_) => GameScreen(level: widget.level),
                 ),
               );
@@ -533,19 +540,24 @@ class _Confetti {
   final Color color;
 
   static const _colors = [
-    Color(0xFFF44336), Color(0xFFFF9800), Color(0xFFFFEB3B),
-    Color(0xFF4CAF50), Color(0xFF2196F3), Color(0xFF9C27B0),
-    Color(0xFFFF5722), Color(0xFF00BCD4),
+    Color(0xFFF44336),
+    Color(0xFFFF9800),
+    Color(0xFFFFEB3B),
+    Color(0xFF4CAF50),
+    Color(0xFF2196F3),
+    Color(0xFF9C27B0),
+    Color(0xFFFF5722),
+    Color(0xFF00BCD4),
   ];
 
   _Confetti(Random rng)
-      : startX = rng.nextDouble(),
-        startY = -0.1 - rng.nextDouble() * 0.3,
-        speed = 0.5 + rng.nextDouble() * 0.5,
-        delay = rng.nextDouble() * 0.4,
-        size = 8 + rng.nextDouble() * 10,
-        rotation = (rng.nextDouble() - 0.5) * 4,
-        color = _colors[rng.nextInt(_colors.length)];
+    : startX = rng.nextDouble(),
+      startY = -0.1 - rng.nextDouble() * 0.3,
+      speed = 0.5 + rng.nextDouble() * 0.5,
+      delay = rng.nextDouble() * 0.4,
+      size = 8 + rng.nextDouble() * 10,
+      rotation = (rng.nextDouble() - 0.5) * 4,
+      color = _colors[rng.nextInt(_colors.length)];
 }
 
 // ── スコア表示アイテム ────────────────────────────────────
@@ -569,7 +581,10 @@ class _ScoreItem extends StatelessWidget {
       children: [
         Icon(icon, color: color, size: 34),
         const SizedBox(height: 5),
-        Text(label, style: const TextStyle(fontSize: 13, color: Colors.black54)),
+        Text(
+          label,
+          style: const TextStyle(fontSize: 13, color: Colors.black54),
+        ),
         const SizedBox(height: 3),
         Text(
           value,

@@ -1,3 +1,4 @@
+import 'package:clock_learning/widgets/content_width.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:clock_learning/models/level.dart';
@@ -27,61 +28,64 @@ class LevelSelectScreen extends StatelessWidget {
         title: Text(title),
         backgroundColor: Theme.of(context).colorScheme.inversePrimary,
       ),
-      body: SingleChildScrollView(
-        child: Center(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const SizedBox(height: 40),
-                const Text(
-                  'どのレベルにする？',
-                  style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
-                ),
-                const SizedBox(height: 40),
-                // かんたん（無料）
-                _LevelCard(
-                  level: Level.easy,
-                  color: const Color(0xFF1E88E5),
-                  levelName: 'かんたん',
-                  description: isReading ? '◯じをよむ' : '◯じをあわせる',
-                  isLocked: false,
-                  onTap: () => _navigate(context, Level.easy, isReading),
-                ),
-                const SizedBox(height: 20),
-                // ふつう（プレミアム）
-                _LevelCard(
-                  level: Level.normal,
-                  color: const Color(0xFFE65100),
-                  levelName: 'ふつう',
-                  description: isReading
-                      ? '◯じ◯ふんをよむ\n（5ふんごと）'
-                      : '◯じ◯ふんをあわせる\n（5ふんごと）',
-                  isLocked: !isPremium,
-                  onTap: isPremium
-                      ? () => _navigate(context, Level.normal, isReading)
-                      : () => _showPaywall(context),
-                ),
-                const SizedBox(height: 20),
-                // むずかしい（プレミアム）
-                _LevelCard(
-                  level: Level.hard,
-                  color: const Color(0xFFC62828),
-                  levelName: 'むずかしい',
-                  description: isReading
-                      ? '◯じ◯ふんをよむ\n（1ふんごと）'
-                      : '◯じ◯ふんをあわせる\n（1ふんごと）',
-                  isLocked: !isPremium,
-                  onTap: isPremium
-                      ? () => _navigate(context, Level.hard, isReading)
-                      : () => _showPaywall(context),
-                ),
-                const SizedBox(height: 40),
-                // プレミアム案内（未加入の場合）
-                if (!isPremium) _PremiumBanner(),
-                const SizedBox(height: 24),
-              ],
+      body: ContentWidth(
+        fillHeight: true,
+        child: SingleChildScrollView(
+          child: Center(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const SizedBox(height: 40),
+                  const Text(
+                    'どのレベルにする？',
+                    style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 40),
+                  // かんたん（無料）
+                  _LevelCard(
+                    level: Level.easy,
+                    color: const Color(0xFF1E88E5),
+                    levelName: 'かんたん',
+                    description: isReading ? '◯じをよむ' : '◯じをあわせる',
+                    isLocked: false,
+                    onTap: () => _navigate(context, Level.easy, isReading),
+                  ),
+                  const SizedBox(height: 20),
+                  // ふつう（プレミアム）
+                  _LevelCard(
+                    level: Level.normal,
+                    color: const Color(0xFFE65100),
+                    levelName: 'ふつう',
+                    description: isReading
+                        ? '◯じ◯ふんをよむ\n（5ふんごと）'
+                        : '◯じ◯ふんをあわせる\n（5ふんごと）',
+                    isLocked: !isPremium,
+                    onTap: isPremium
+                        ? () => _navigate(context, Level.normal, isReading)
+                        : () => _showPaywall(context),
+                  ),
+                  const SizedBox(height: 20),
+                  // むずかしい（プレミアム）
+                  _LevelCard(
+                    level: Level.hard,
+                    color: const Color(0xFFC62828),
+                    levelName: 'むずかしい',
+                    description: isReading
+                        ? '◯じ◯ふんをよむ\n（1ふんごと）'
+                        : '◯じ◯ふんをあわせる\n（1ふんごと）',
+                    isLocked: !isPremium,
+                    onTap: isPremium
+                        ? () => _navigate(context, Level.hard, isReading)
+                        : () => _showPaywall(context),
+                  ),
+                  const SizedBox(height: 40),
+                  // プレミアム案内（未加入の場合）
+                  if (!isPremium) _PremiumBanner(),
+                  const SizedBox(height: 24),
+                ],
+              ),
             ),
           ),
         ),

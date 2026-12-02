@@ -1,3 +1,4 @@
+import 'package:clock_learning/widgets/content_width.dart';
 import 'package:flutter/material.dart';
 import 'package:clock_learning/models/achievement.dart';
 import 'package:clock_learning/models/level.dart';
@@ -43,7 +44,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
       for (final entry in progressData.levelProgress.entries) {
         levelProgressJson[entry.key.name] = entry.value.toJson();
       }
-      
+
       // AchievementをJSON形式に変換
       final achievementsJson = progressData.achievements
           .map((a) => a.toJson())
@@ -85,14 +86,12 @@ class _ProgressScreenState extends State<ProgressScreen> {
     StorageService storageService,
   ) {
     if (!mounted) return;
-    
+
     showDialog(
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: const Text('データがこわれています'),
-        content: const Text(
-          'データがこわれています。リセットしますか？',
-        ),
+        content: const Text('データがこわれています。リセットしますか？'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
@@ -116,11 +115,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
   @override
   Widget build(BuildContext context) {
     if (_isLoading) {
-      return const Scaffold(
-        body: Center(
-          child: CircularProgressIndicator(),
-        ),
-      );
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
     return Scaffold(
@@ -128,56 +123,53 @@ class _ProgressScreenState extends State<ProgressScreen> {
         title: const Text('しんちょく'),
         backgroundColor: Theme.of(context).colorScheme.inversePrimary,
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // 総合統計
-            _buildStatCard(
-              'せいかいすう',
-              '${_progressData!['totalCorrectAnswers']}もん',
-              Colors.blue,
-            ),
-            const SizedBox(height: 16),
-            _buildStatCard(
-              'せいかいりつ',
-              '${(_progressData!['accuracyRate'] * 100).toStringAsFixed(1)}%',
-              Colors.green,
-            ),
-            const SizedBox(height: 16),
-            _buildStatCard(
-              'れんぞくがくしゅう',
-              '${_progressData!['consecutiveDays']}にち',
-              Colors.orange,
-            ),
-            const SizedBox(height: 32),
-            // レベル別進捗
-            const Text(
-              'レベルべつしんちょく',
-              style: TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
+      body: ContentWidth(
+        fillHeight: true,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // 総合統計
+              _buildStatCard(
+                'せいかいすう',
+                '${_progressData!['totalCorrectAnswers']}もん',
+                Colors.blue,
               ),
-            ),
-            const SizedBox(height: 16),
-            _buildLevelProgress(Level.easy),
-            const SizedBox(height: 16),
-            _buildLevelProgress(Level.normal),
-            const SizedBox(height: 16),
-            _buildLevelProgress(Level.hard),
-            const SizedBox(height: 32),
-            // 達成バッジ
-            const Text(
-              'とくいなバッジ',
-              style: TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
+              const SizedBox(height: 16),
+              _buildStatCard(
+                'せいかいりつ',
+                '${(_progressData!['accuracyRate'] * 100).toStringAsFixed(1)}%',
+                Colors.green,
               ),
-            ),
-            const SizedBox(height: 16),
-            _buildAchievements(),
-          ],
+              const SizedBox(height: 16),
+              _buildStatCard(
+                'れんぞくがくしゅう',
+                '${_progressData!['consecutiveDays']}にち',
+                Colors.orange,
+              ),
+              const SizedBox(height: 32),
+              // レベル別進捗
+              const Text(
+                'レベルべつしんちょく',
+                style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 16),
+              _buildLevelProgress(Level.easy),
+              const SizedBox(height: 16),
+              _buildLevelProgress(Level.normal),
+              const SizedBox(height: 16),
+              _buildLevelProgress(Level.hard),
+              const SizedBox(height: 32),
+              // 達成バッジ
+              const Text(
+                'とくいなバッジ',
+                style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 16),
+              _buildAchievements(),
+            ],
+          ),
         ),
       ),
     );
@@ -196,10 +188,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
         children: [
           Text(
             title,
-            style: const TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-            ),
+            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 8),
           Text(
@@ -216,10 +205,11 @@ class _ProgressScreenState extends State<ProgressScreen> {
   }
 
   Widget _buildLevelProgress(Level level) {
-    final levelProgressMap = _progressData!['levelProgress'] as Map<String, dynamic>;
+    final levelProgressMap =
+        _progressData!['levelProgress'] as Map<String, dynamic>;
     final levelKey = level.name; // 'easy', 'normal', 'hard'
     final progressJson = levelProgressMap[levelKey] as Map<String, dynamic>?;
-    
+
     if (progressJson == null) {
       return Container(
         padding: const EdgeInsets.all(16),
@@ -232,26 +222,22 @@ class _ProgressScreenState extends State<ProgressScreen> {
           children: [
             Text(
               level.displayName,
-              style: const TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-              ),
+              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
             ),
             const Text(
               '0.0%',
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
             ),
           ],
         ),
       );
     }
-    
+
     final totalAttempts = progressJson['totalAttempts'] as int? ?? 0;
     final correctAnswers = progressJson['correctAnswers'] as int? ?? 0;
-    final accuracyRate = totalAttempts > 0 ? correctAnswers / totalAttempts : 0.0;
+    final accuracyRate = totalAttempts > 0
+        ? correctAnswers / totalAttempts
+        : 0.0;
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -264,17 +250,11 @@ class _ProgressScreenState extends State<ProgressScreen> {
         children: [
           Text(
             level.displayName,
-            style: const TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-            ),
+            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
           ),
           Text(
             '${(accuracyRate * 100).toStringAsFixed(1)}%',
-            style: const TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-            ),
+            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
           ),
         ],
       ),
