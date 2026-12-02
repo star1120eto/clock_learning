@@ -23,56 +23,52 @@ class PaywallScreen extends StatelessWidget {
           return _AlreadyPremiumBody(onClose: () => Navigator.pop(context));
         }
         return Scaffold(
-          body: ContentWidth(
-            maxWidth: 720,
-            fillHeight: true,
-            child: CustomScrollView(
-              slivers: [
-                SliverAppBar(
-                  expandedHeight: 220,
-                  pinned: true,
-                  backgroundColor: const Color(0xFF1565C0),
-                  leading: IconButton(
-                    icon: const Icon(Icons.close, color: Colors.white),
-                    onPressed: () => Navigator.pop(context),
-                  ),
-                  flexibleSpace: FlexibleSpaceBar(
-                    background: Container(
-                      decoration: const BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [Color(0xFF1565C0), Color(0xFF42A5F5)],
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
+          body: CustomScrollView(
+            slivers: [
+              SliverAppBar(
+                expandedHeight: 220,
+                pinned: true,
+                backgroundColor: const Color(0xFF1565C0),
+                leading: IconButton(
+                  icon: const Icon(Icons.close, color: Colors.white),
+                  onPressed: () => Navigator.pop(context),
+                ),
+                flexibleSpace: FlexibleSpaceBar(
+                  background: Container(
+                    decoration: const BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [Color(0xFF1565C0), Color(0xFF42A5F5)],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                      ),
+                    ),
+                    child: const Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        SizedBox(height: 40),
+                        Icon(Icons.stars, color: Colors.amber, size: 64),
+                        SizedBox(height: 12),
+                        Text(
+                          'プレミアムプラン',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 28,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
-                      ),
-                      child: const Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          SizedBox(height: 40),
-                          Icon(Icons.stars, color: Colors.amber, size: 64),
-                          SizedBox(height: 12),
-                          Text(
-                            'プレミアムプラン',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 28,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          SizedBox(height: 8),
-                          Text(
-                            'すべてのレベルにちょうせん！',
-                            style: TextStyle(
-                              color: Colors.white70,
-                              fontSize: 16,
-                            ),
-                          ),
-                        ],
-                      ),
+                        SizedBox(height: 8),
+                        Text(
+                          'すべてのレベルにちょうせん！',
+                          style: TextStyle(color: Colors.white70, fontSize: 16),
+                        ),
+                      ],
                     ),
                   ),
                 ),
-                SliverToBoxAdapter(
+              ),
+              SliverToBoxAdapter(
+                child: ContentWidth(
+                  maxWidth: 720,
                   child: Padding(
                     padding: const EdgeInsets.all(24),
                     child: Column(
@@ -138,8 +134,8 @@ class PaywallScreen extends StatelessWidget {
                     ),
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         );
       },

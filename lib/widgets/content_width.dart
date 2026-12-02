@@ -51,3 +51,25 @@ class ContentWidth extends StatelessWidget {
     );
   }
 }
+
+/// タブレットで文字全体に掛ける倍率。
+///
+/// 子ども向けの大きな画面でも、文字が相対的に小さく見えないようにする。
+const double kTabletTextScale = 1.25;
+
+/// [MaterialApp.builder] に渡す。タブレットでだけ文字サイズを大きくする。
+///
+/// 利用者が OS で設定した文字サイズ（アクセシビリティ）はそのまま掛け合わせる。
+Widget tabletAppBuilder(BuildContext context, Widget? child) {
+  final media = MediaQuery.of(context);
+  if (media.size.shortestSide < kTabletBreakpoint) {
+    return child ?? const SizedBox.shrink();
+  }
+  final userScale = media.textScaler.scale(10) / 10;
+  return MediaQuery(
+    data: media.copyWith(
+      textScaler: TextScaler.linear(userScale * kTabletTextScale),
+    ),
+    child: child ?? const SizedBox.shrink(),
+  );
+}

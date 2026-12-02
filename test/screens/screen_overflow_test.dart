@@ -21,6 +21,7 @@ import 'package:clock_learning/screens/sticker_book_screen.dart';
 import 'package:clock_learning/services/daily_challenge_service.dart';
 import 'package:clock_learning/services/sticker_service.dart';
 import 'package:clock_learning/services/subscription_service.dart';
+import 'package:clock_learning/widgets/content_width.dart';
 
 /// 検証対象の画面サイズ。
 ///
@@ -56,6 +57,7 @@ Widget _wrap(Widget child) {
         ),
         useMaterial3: true,
       ),
+      builder: tabletAppBuilder,
       home: child,
     ),
   );
