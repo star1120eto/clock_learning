@@ -8,16 +8,18 @@ import 'package:clock_learning/screens/onboarding_screen.dart';
 import 'package:clock_learning/services/subscription_service.dart';
 import 'package:clock_learning/services/sticker_service.dart';
 import 'package:clock_learning/services/daily_challenge_service.dart';
+import 'package:clock_learning/utils/orientation_policy.dart';
 import 'package:clock_learning/utils/performance_monitor.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // 縦向き（Portrait）固定
-  await SystemChrome.setPreferredOrientations([
-    DeviceOrientation.portraitUp,
-    DeviceOrientation.portraitDown,
-  ]);
+  // 向きの制御: iPhone は縦向き固定、iPad は縦横すべて許可
+  final view = WidgetsBinding.instance.platformDispatcher.views.first;
+  final shortestSide = view.physicalSize.shortestSide / view.devicePixelRatio;
+  await SystemChrome.setPreferredOrientations(
+    preferredOrientationsFor(shortestSide),
+  );
 
   // パフォーマンス監視を開始（デバッグモードのみ）
   if (kDebugMode) {
