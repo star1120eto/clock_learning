@@ -21,6 +21,7 @@ import 'package:clock_learning/screens/sticker_book_screen.dart';
 import 'package:clock_learning/services/daily_challenge_service.dart';
 import 'package:clock_learning/services/sticker_service.dart';
 import 'package:clock_learning/services/subscription_service.dart';
+import 'package:clock_learning/widgets/content_width.dart';
 
 /// 検証対象の画面サイズ。
 ///
@@ -31,6 +32,14 @@ const _viewports = <String, ui.Size>{
   'iPhone 375x667': ui.Size(375, 667),
   'iPhone Pro Max 430x932': ui.Size(430, 932),
   'iPad portrait 768x1024': ui.Size(768, 1024),
+  'iPad mini portrait 744x1133': ui.Size(744, 1133),
+  'iPad Pro 11 portrait 834x1194': ui.Size(834, 1194),
+  'iPad Pro 13 portrait 1032x1376': ui.Size(1032, 1376),
+  // 横向き（iPad ネイティブ対応）。縦幅がもっとも狭いのは iPad mini。
+  'iPad mini landscape 1133x744': ui.Size(1133, 744),
+  'iPad landscape 1024x768': ui.Size(1024, 768),
+  'iPad Pro 11 landscape 1194x834': ui.Size(1194, 834),
+  'iPad Pro 13 landscape 1376x1032': ui.Size(1376, 1032),
 };
 
 Widget _wrap(Widget child) {
@@ -48,6 +57,7 @@ Widget _wrap(Widget child) {
         ),
         useMaterial3: true,
       ),
+      builder: tabletAppBuilder,
       home: child,
     ),
   );

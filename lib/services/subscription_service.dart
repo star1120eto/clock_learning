@@ -163,12 +163,33 @@ class SubscriptionService extends ChangeNotifier {
       await Future.delayed(_restoreSettleDelay);
 
       if (!_sawEntitlementDuringRestore && _isPremium) {
-        await _setPremium(false);
+        // StoreKit は通信できないときも、例外を出さず購入イベントなしで復元を終える
+        // ことがある。「イベントなし」を「権利なし」と見なすと、機内モードで復元を
+        // 押した有料ユーザーを締め出してしまう。ストアに実際に接続できたことを
+        // 確認できた場合だけ解除する。
+        if (await _canReachStore()) {
+          await _setPremium(false);
+        } else {
+          _purchaseError = 'こうにゅうのふくげんにしっぱいしました';
+          notifyListeners();
+        }
       }
     } catch (e) {
       // 通信エラー等では権利を取り消さない（誤って有料ユーザーを締め出さないため）
       _purchaseError = 'こうにゅうのふくげんにしっぱいしました';
       notifyListeners();
+    }
+  }
+
+  /// ストアに接続でき、商品情報を取得できるか。
+  ///
+  /// 表示中の [_products] は書き換えない（オフライン時に空で上書きしないため）。
+  Future<bool> _canReachStore() async {
+    try {
+      final response = await _iap.queryProductDetails(_productIds);
+      return response.error == null;
+    } catch (_) {
+      return false;
     }
   }
 

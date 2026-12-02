@@ -28,6 +28,10 @@ class _FakeIap implements InAppPurchase {
   /// `true` にすると `restorePurchases()` が通信エラーで失敗する。
   bool restoreThrows = false;
 
+  /// `true` にすると `queryProductDetails()` がストアに接続できない状態を再現する
+  /// （機内モードなど。`restorePurchases()` 自体は例外なく終わる場合がある）。
+  bool productQueryFails = false;
+
   /// `buyNonConsumable()` が返す値。`buyThrows` が `true` なら例外を投げる。
   bool buyResult = true;
   bool buyThrows = false;
@@ -52,8 +56,20 @@ class _FakeIap implements InAppPurchase {
   @override
   Future<ProductDetailsResponse> queryProductDetails(
     Set<String> identifiers,
-  ) async =>
-      productResponse;
+  ) async {
+    if (productQueryFails) {
+      return ProductDetailsResponse(
+        productDetails: const [],
+        notFoundIDs: identifiers.toList(),
+        error: IAPError(
+          source: 'test',
+          code: 'network',
+          message: 'ストアに接続できません',
+        ),
+      );
+    }
+    return productResponse;
+  }
 
   @override
   Future<bool> buyNonConsumable({required PurchaseParam purchaseParam}) async {
@@ -402,6 +418,31 @@ void main() {
       expect(service.isPremium, isTrue, reason: '有料ユーザーを誤って締め出さない');
       expect(await storedPremium(), isTrue);
       expect(service.purchaseError, 'こうにゅうのふくげんにしっぱいしました');
+    });
+
+    test('通信できない状態で復元が空のまま終わっても、権利は取り消さない', () async {
+      // 機内モード: restorePurchases() は例外を投げず、購入イベントも届かずに終わる。
+      // 「イベントなし」を「権利なし」と取り違えて有料ユーザーを締め出さないこと。
+      await createService(cachedPremium: true);
+      iap.productQueryFails = true;
+
+      await service.restorePurchases();
+      await _flush();
+
+      expect(service.isPremium, isTrue, reason: '通信不能は「権利なし」の証拠にならない');
+      expect(await storedPremium(), isTrue);
+      expect(service.purchaseError, 'こうにゅうのふくげんにしっぱいしました');
+    });
+
+    test('通信できる状態で空の復元なら、これまでどおり解除する', () async {
+      await createService(cachedPremium: true);
+      iap.productQueryFails = false;
+
+      await service.restorePurchases();
+      await _flush();
+
+      expect(service.isPremium, isFalse);
+      expect(service.purchaseError, isNull);
     });
 
     test('復元を始めるときに前回のエラー表示を消す', () async {

@@ -8,16 +8,19 @@ import 'package:clock_learning/screens/onboarding_screen.dart';
 import 'package:clock_learning/services/subscription_service.dart';
 import 'package:clock_learning/services/sticker_service.dart';
 import 'package:clock_learning/services/daily_challenge_service.dart';
+import 'package:clock_learning/utils/orientation_policy.dart';
+import 'package:clock_learning/widgets/content_width.dart';
 import 'package:clock_learning/utils/performance_monitor.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // 縦向き（Portrait）固定
-  await SystemChrome.setPreferredOrientations([
-    DeviceOrientation.portraitUp,
-    DeviceOrientation.portraitDown,
-  ]);
+  // 向きの制御: iPhone は縦向き固定、iPad は縦横すべて許可
+  final view = WidgetsBinding.instance.platformDispatcher.views.first;
+  final shortestSide = view.physicalSize.shortestSide / view.devicePixelRatio;
+  await SystemChrome.setPreferredOrientations(
+    preferredOrientationsFor(shortestSide),
+  );
 
   // パフォーマンス監視を開始（デバッグモードのみ）
   if (kDebugMode) {
@@ -27,8 +30,7 @@ void main() async {
 
   // オンボーディング完了フラグを確認
   final prefs = await SharedPreferences.getInstance();
-  final onboardingComplete =
-      prefs.getBool(kOnboardingCompleteKey) ?? false;
+  final onboardingComplete = prefs.getBool(kOnboardingCompleteKey) ?? false;
 
   runApp(MyApp(showOnboarding: !onboardingComplete));
 }
@@ -55,10 +57,7 @@ class MyApp extends StatelessWidget {
           ),
           useMaterial3: true,
           textTheme: const TextTheme(
-            headlineLarge: TextStyle(
-              fontSize: 32,
-              fontWeight: FontWeight.bold,
-            ),
+            headlineLarge: TextStyle(fontSize: 32, fontWeight: FontWeight.bold),
             headlineMedium: TextStyle(
               fontSize: 28,
               fontWeight: FontWeight.bold,
@@ -67,6 +66,7 @@ class MyApp extends StatelessWidget {
             bodyMedium: TextStyle(fontSize: 18),
           ),
         ),
+        builder: tabletAppBuilder,
         home: showOnboarding ? const OnboardingScreen() : const HomeScreen(),
         debugShowCheckedModeBanner: false,
       ),

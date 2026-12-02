@@ -1,3 +1,4 @@
+import 'package:clock_learning/widgets/content_width.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:clock_learning/screens/level_select_screen.dart';
@@ -82,11 +83,7 @@ class _HomeScreenState extends State<HomeScreen> {
       body: Container(
         decoration: const BoxDecoration(
           gradient: LinearGradient(
-            colors: [
-              Color(0xFF1565C0),
-              Color(0xFF42A5F5),
-              Color(0xFFE3F2FD),
-            ],
+            colors: [Color(0xFF1565C0), Color(0xFF42A5F5), Color(0xFFE3F2FD)],
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             stops: [0.0, 0.4, 1.0],
@@ -108,85 +105,86 @@ class _HomeScreenState extends State<HomeScreen> {
                       topRight: Radius.circular(32),
                     ),
                   ),
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.fromLTRB(20, 24, 20, 16),
-                    child: Column(
-                      children: [
-                        // ── デイリーチャレンジ + シール ──
-                        Row(
-                          children: [
-                            Expanded(
-                              child: _DailyChallengeCard(
-                                completed: challenge.completedToday,
+                  child: ContentWidth(
+                    fillHeight: true,
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.fromLTRB(20, 24, 20, 16),
+                      child: Column(
+                        children: [
+                          // ── デイリーチャレンジ + シール ──
+                          Row(
+                            children: [
+                              Expanded(
+                                child: _DailyChallengeCard(
+                                  completed: challenge.completedToday,
+                                ),
                               ),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: _StickerCountCard(
-                                count: stickers.total,
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: _StickerCountCard(count: stickers.total),
                               ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 16),
-                        // ── メインメニュー ──────────────
-                        _MenuButton(
-                          icon: Icons.search,
-                          label: 'とけいをよむ',
-                          sublabel: 'とけいをみてじかんをこたえる',
-                          color: const Color(0xFF1565C0),
-                          onTap: () => Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => const LevelSelectScreen(
-                                mode: LevelSelectMode.reading,
-                              ),
-                            ),
+                            ],
                           ),
-                        ),
-                        const SizedBox(height: 12),
-                        _MenuButton(
-                          icon: Icons.touch_app,
-                          label: 'とけいをあわせる',
-                          sublabel: 'はりをうごかしてじかんをあわせる',
-                          color: const Color(0xFF0277BD),
-                          onTap: () => Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => const LevelSelectScreen(
-                                mode: LevelSelectMode.game,
+                          const SizedBox(height: 16),
+                          // ── メインメニュー ──────────────
+                          _MenuButton(
+                            icon: Icons.search,
+                            label: 'とけいをよむ',
+                            sublabel: 'とけいをみてじかんをこたえる',
+                            color: const Color(0xFF1565C0),
+                            onTap: () => Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => const LevelSelectScreen(
+                                  mode: LevelSelectMode.reading,
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                        const SizedBox(height: 12),
-                        _MenuButton(
-                          icon: Icons.play_circle_outline,
-                          label: 'じゆうにさわる',
-                          sublabel: 'じゆうにとけいをうごかしてみよう',
-                          color: const Color(0xFF00695C),
-                          onTap: () => Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => const FreePlayScreen(),
+                          const SizedBox(height: 12),
+                          _MenuButton(
+                            icon: Icons.touch_app,
+                            label: 'とけいをあわせる',
+                            sublabel: 'はりをうごかしてじかんをあわせる',
+                            color: const Color(0xFF0277BD),
+                            onTap: () => Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => const LevelSelectScreen(
+                                  mode: LevelSelectMode.game,
+                                ),
+                              ),
                             ),
                           ),
-                        ),
-                        const SizedBox(height: 12),
-                        _MenuButton(
-                          icon: Icons.bar_chart,
-                          label: 'すすみぐあいをみる',
-                          sublabel: 'がくしゅうのきろくをかくにん',
-                          color: const Color(0xFF283593),
-                          onTap: () => Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => const ProgressScreen(),
+                          const SizedBox(height: 12),
+                          _MenuButton(
+                            icon: Icons.play_circle_outline,
+                            label: 'じゆうにさわる',
+                            sublabel: 'じゆうにとけいをうごかしてみよう',
+                            color: const Color(0xFF00695C),
+                            onTap: () => Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => const FreePlayScreen(),
+                              ),
                             ),
                           ),
-                        ),
-                        const SizedBox(height: 8),
-                      ],
+                          const SizedBox(height: 12),
+                          _MenuButton(
+                            icon: Icons.bar_chart,
+                            label: 'すすみぐあいをみる',
+                            sublabel: 'がくしゅうのきろくをかくにん',
+                            color: const Color(0xFF283593),
+                            onTap: () => Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => const ProgressScreen(),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -303,14 +301,12 @@ class _DailyChallengeCard extends StatelessWidget {
       onTap: completed
           ? null
           : () => Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => GameScreen(
-                    level: Level.easy,
-                    isDailyChallenge: true,
-                  ),
-                ),
+              context,
+              MaterialPageRoute(
+                builder: (_) =>
+                    GameScreen(level: Level.easy, isDailyChallenge: true),
               ),
+            ),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 300),
         height: 90,
@@ -325,8 +321,9 @@ class _DailyChallengeCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(18),
           boxShadow: [
             BoxShadow(
-              color: (completed ? Colors.green : Colors.amber)
-                  .withValues(alpha: 0.3),
+              color: (completed ? Colors.green : Colors.amber).withValues(
+                alpha: 0.3,
+              ),
               blurRadius: 8,
               offset: const Offset(0, 3),
             ),
@@ -335,10 +332,7 @@ class _DailyChallengeCard extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text(
-              completed ? '✅' : '⭐',
-              style: const TextStyle(fontSize: 28),
-            ),
+            Text(completed ? '✅' : '⭐', style: const TextStyle(fontSize: 28)),
             const SizedBox(height: 4),
             Text(
               completed ? 'きょうはクリア！' : 'きょうのちょうせん',

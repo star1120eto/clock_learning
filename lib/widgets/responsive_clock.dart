@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:clock_learning/models/level.dart';
 import 'package:clock_learning/widgets/clock_controller.dart';
 import 'package:clock_learning/widgets/clock_widget.dart';
+import 'package:clock_learning/widgets/content_width.dart';
 
 /// 与えられた領域に収まる最大サイズで時計を描画するウィジェット。
 ///
@@ -14,7 +15,9 @@ class ResponsiveClock extends StatelessWidget {
   final ClockController controller;
   final Level level;
 
-  /// 時計の最大サイズ。大画面で時計が大きくなりすぎるのを防ぐ。
+  /// iPhone での時計の最大サイズ。
+  ///
+  /// タブレット（iPad）では [kTabletClockScale] 倍まで大きくする。
   final double maxSize;
 
   /// 時計の最小サイズ。これを下回る領域しかない場合でも、
@@ -25,6 +28,9 @@ class ResponsiveClock extends StatelessWidget {
   final int? correctHour;
   final int? correctMinute;
   final bool faceBackgroundGreen;
+
+  /// タブレットで [maxSize] に掛ける倍率。iPad で時計が小さく見えないようにする。
+  static const double kTabletClockScale = 1.9;
 
   const ResponsiveClock({
     super.key,
@@ -49,7 +55,10 @@ class ResponsiveClock extends StatelessWidget {
             ? constraints.maxHeight
             : maxSize;
         final available = math.min(availableWidth, availableHeight);
-        final size = available.clamp(minSize, maxSize).toDouble();
+        final cap = isTabletSize(context)
+            ? maxSize * kTabletClockScale
+            : maxSize;
+        final size = available.clamp(minSize, cap).toDouble();
 
         return Center(
           child: ClockWidget(
