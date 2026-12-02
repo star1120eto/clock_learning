@@ -37,10 +37,7 @@ class LevelSelectScreen extends StatelessWidget {
                 const SizedBox(height: 40),
                 const Text(
                   'どのレベルにする？',
-                  style: TextStyle(
-                    fontSize: 28,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 40),
                 // かんたん（無料）
@@ -48,8 +45,7 @@ class LevelSelectScreen extends StatelessWidget {
                   level: Level.easy,
                   color: const Color(0xFF1E88E5),
                   levelName: 'かんたん',
-                  description:
-                      isReading ? '◯じをよむ' : '◯じをあわせる',
+                  description: isReading ? '◯じをよむ' : '◯じをあわせる',
                   isLocked: false,
                   onTap: () => _navigate(context, Level.easy, isReading),
                 ),
@@ -97,20 +93,54 @@ class LevelSelectScreen extends StatelessWidget {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) =>
-            isReading ? ClockReadingScreen(level: level) : GameScreen(level: level),
+        builder: (_) => isReading
+            ? ClockReadingScreen(level: level)
+            : GameScreen(level: level),
       ),
     );
   }
 
-  /// 課金画面は保護者確認（ペアレンタルゲート）を通過した場合のみ開く
+  /// プレミアム限定レベルは、案内モーダルを出すだけにする。
+  ///
+  /// 課金画面へ進める導線ではないため、ペアレンタルゲートは通さない。
+  /// 課金画面へ入る導線（下のバナー・設定画面）には従来どおりゲートがある。
   void _showPaywall(BuildContext context) {
-    ParentalGate.guard(
-      context,
-      () => Navigator.push(
-        context,
-        MaterialPageRoute(builder: (_) => const PaywallScreen()),
+    showDialog<void>(
+      context: context,
+      builder: (_) => const _PremiumInfoDialog(),
+    );
+  }
+}
+
+/// プレミアム限定レベルの案内モーダル（説明と「とじる」のみ）
+class _PremiumInfoDialog extends StatelessWidget {
+  const _PremiumInfoDialog();
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      icon: const Icon(Icons.lock, size: 40, color: Color(0xFF1565C0)),
+      title: const Text(
+        'プレミアムプランで あそべるよ',
+        textAlign: TextAlign.center,
+        style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
       ),
+      content: const Text(
+        'この レベルは プレミアムプランに とうろくすると あそべるよ。\n'
+        'おうちの ひとに おねがいしてね。',
+        textAlign: TextAlign.center,
+        style: TextStyle(fontSize: 18, height: 1.6),
+      ),
+      actionsAlignment: MainAxisAlignment.center,
+      actions: [
+        FilledButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+            child: Text('とじる', style: TextStyle(fontSize: 18)),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -260,10 +290,7 @@ class _PremiumBanner extends StatelessWidget {
                   ),
                   Text(
                     'ふつう・むずかしいレベルがかいきんされます',
-                    style: TextStyle(
-                      color: Colors.white70,
-                      fontSize: 12,
-                    ),
+                    style: TextStyle(color: Colors.white70, fontSize: 12),
                   ),
                 ],
               ),
