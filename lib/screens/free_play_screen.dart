@@ -143,7 +143,7 @@ class _FreePlayScreenState extends State<FreePlayScreen>
                         final hour = _controller.getCurrentHour();
                         final minute = _controller.getCurrentMinute();
                         final timeText =
-                            '$hour時${minute == 0 ? 'ちょうど' : '$minute分'}';
+                            '$hourじ${minute == 0 ? 'ちょうど' : '$minuteふん'}';
                         return Text(
                           timeText,
                           style: TextStyle(

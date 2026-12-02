@@ -10,14 +10,14 @@ import 'package:flutter/services.dart';
 ///
 /// 対象年齢（4〜8歳）が突破できないよう、以下の設計にしている:
 /// - 説明文をすべて漢字表記にする（未就学〜低学年は読めない）
-/// - 2桁 × 1桁の掛け算を、選択肢ではなく数値入力で回答させる
+/// - 2桁 − 1桁のやさしい引き算を、選択肢ではなく数値入力で回答させる
 /// - 誤答は [_maxAttempts] 回までとし、超えたら閉じる
 class ParentalGate {
   ParentalGate._();
 
   static const int _maxAttempts = 3;
 
-  /// 答えの最大桁数（29 × 9 = 261）。
+  /// 答えの最大桁数（答えは最大 98）。
   static const int _maxDigits = 3;
 
   /// ペアレンタルゲートを表示し、突破できた場合のみ `true` を返す。
@@ -72,9 +72,10 @@ class _ParentalGateDialogState extends State<_ParentalGateDialog> {
   }
 
   void _generateQuestion() {
-    // 11〜29 × 3〜9（暗算では解きにくく、大人なら確実に解ける難易度）
-    _left = 11 + _random.nextInt(19);
-    _right = 3 + _random.nextInt(7);
+    // 11〜99 − 1〜9（保育園・幼稚園児でも解ける、やさしい引き算）。
+    // 答えは常に正の数になる。
+    _left = 11 + _random.nextInt(89);
+    _right = 1 + _random.nextInt(9);
     _controller.clear();
   }
 
@@ -102,7 +103,7 @@ class _ParentalGateDialogState extends State<_ParentalGateDialog> {
 
   void _onSubmit() {
     final answer = int.tryParse(_controller.text.trim());
-    if (answer == _left * _right) {
+    if (answer == _left - _right) {
       Navigator.of(context).pop(true);
       return;
     }
@@ -141,10 +142,10 @@ class _ParentalGateDialogState extends State<_ParentalGateDialog> {
           const SizedBox(height: 20),
           Center(
             child: Semantics(
-              label: '$_left かける $_right は？',
+              label: '$_left ひく $_right は？',
               child: ExcludeSemantics(
                 child: Text(
-                  '$_left × $_right = ?',
+                  '$_left − $_right = ?',
                   style: const TextStyle(
                     fontSize: 30,
                     fontWeight: FontWeight.bold,

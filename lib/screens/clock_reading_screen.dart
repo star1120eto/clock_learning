@@ -301,7 +301,7 @@ class _ClockReadingScreenState extends State<ClockReadingScreen> {
                     child: Text(
                       _lastResult!
                           ? 'せいかい！'
-                          : 'まちがい… こたえは $_targetHour じ${showMinute ? " $_targetMinute ふん" : ""}',
+                          : 'ざんねん、せいかいは $_targetHour じ${showMinute ? " $_targetMinute ふん" : ""} です',
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: compact ? 17 : 22,

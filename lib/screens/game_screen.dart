@@ -434,7 +434,6 @@ class _GameScreenState extends State<GameScreen> {
       if (problem == null) {
         return const SizedBox.shrink();
       }
-      final targetTime = problem.targetTime;
       return Container(
         padding: EdgeInsets.all(compact ? 8 : 16),
         decoration: BoxDecoration(
@@ -455,7 +454,7 @@ class _GameScreenState extends State<GameScreen> {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  'ちがいます',
+                  'ざんねん',
                   style: TextStyle(
                     fontSize: compact ? 20 : 24,
                     fontWeight: FontWeight.bold,
@@ -466,7 +465,7 @@ class _GameScreenState extends State<GameScreen> {
             ),
             SizedBox(height: compact ? 4 : 8),
             Text(
-              'せいかいは${targetTime.displayString}です',
+              'うえのとけいをみてね',
               style: TextStyle(
                 fontSize: compact ? 17 : 20,
                 color: Colors.red,
