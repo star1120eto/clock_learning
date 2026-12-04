@@ -2,15 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:clock_learning/widgets/parental_gate.dart';
 
-/// ダイアログに表示されている「NN × N = ?」から正解を取り出す
+/// ダイアログに表示されている「NN − N = ?」から正解を取り出す
 int _answerFromQuestion(WidgetTester tester) {
   final text = tester
       .widgetList<Text>(find.byType(Text))
       .map((w) => w.data)
       .whereType<String>()
-      .firstWhere((s) => s.contains('×'));
-  final match = RegExp(r'(\d+)\s*×\s*(\d+)').firstMatch(text)!;
-  return int.parse(match.group(1)!) * int.parse(match.group(2)!);
+      .firstWhere((s) => s.contains('−'));
+  final match = RegExp(r'(\d+)\s*−\s*(\d+)').firstMatch(text)!;
+  return int.parse(match.group(1)!) - int.parse(match.group(2)!);
 }
 
 /// ゲートを開くだけのテスト用ホスト
@@ -29,6 +29,27 @@ Widget _host(void Function(bool) onResult) {
 
 void main() {
   group('ParentalGate', () {
+    testWidgets('2桁ひく1桁のやさしい引き算で、答えは必ず正の数', (tester) async {
+      for (var i = 0; i < 30; i++) {
+        await tester.pumpWidget(_host((_) {}));
+        await tester.tap(find.text('open'));
+        await tester.pumpAndSettle();
+        final text = tester
+            .widgetList<Text>(find.byType(Text))
+            .map((w) => w.data)
+            .whereType<String>()
+            .firstWhere((s) => s.contains('−'));
+        final m = RegExp(r'(\d+)\s*−\s*(\d+)').firstMatch(text)!;
+        final left = int.parse(m.group(1)!);
+        final right = int.parse(m.group(2)!);
+        expect(left, inInclusiveRange(10, 99));
+        expect(right, inInclusiveRange(1, 9));
+        expect(left - right, greaterThan(0));
+        await tester.tap(find.text('キャンセル'));
+        await tester.pumpAndSettle();
+      }
+    });
+
     testWidgets('正解を入力すると true を返す', (tester) async {
       bool? result;
       await tester.pumpWidget(_host((r) => result = r));

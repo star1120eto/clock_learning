@@ -1,3 +1,5 @@
+import 'package:clock_learning/utils/minute_reading.dart';
+
 /// 時間を表す値オブジェクト
 /// hour: 1〜12（時計盤表示に合わせた12時間表記）
 /// minute: 0〜59
@@ -47,13 +49,13 @@ class Time {
     return '$hour時$minute分';
   }
 
-  /// 時間をひらがなで取得（時と分は数字、「じ」「ふん」はひらがな）
+  /// 時間をひらがなで取得（時と分は数字、「じ」「ふん／ぷん」はひらがな）
   /// 例: "3じ 15ふん"
   String get hiraganaString {
     if (minute == 0) {
       return '$hourじ';
     }
-    return '$hourじ $minuteふん';
+    return '$hourじ ${minuteLabel(minute)}';
   }
 
   @override
