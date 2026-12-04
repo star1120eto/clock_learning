@@ -154,7 +154,7 @@ class PaywallScreen extends StatelessWidget {
         icon: Icons.emoji_events,
         color: Color(0xFFE65100),
         label: 'むずかしいレベル かいきん',
-        desc: '1ふんごとのせいかくなじかん',
+        desc: '1ぷんごとのせいかくなじかん',
       ),
       _FeatureItem(
         icon: Icons.bar_chart,

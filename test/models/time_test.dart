@@ -76,8 +76,10 @@ void main() {
       expect(Time(hour: 12, minute: 0).hiraganaString, '12じ');
     });
 
-    test('hiraganaStringは分が0以外の場合「◯じ ◯ふん」を返す', () {
+    test('hiraganaStringは分が0以外の場合「◯じ ◯ふん／ぷん」を返す', () {
       expect(Time(hour: 3, minute: 15).hiraganaString, '3じ 15ふん');
+      expect(Time(hour: 3, minute: 10).hiraganaString, '3じ 10ぷん');
+      expect(Time(hour: 3, minute: 1).hiraganaString, '3じ 1ぷん');
       expect(Time(hour: 12, minute: 59).hiraganaString, '12じ 59ふん');
     });
 

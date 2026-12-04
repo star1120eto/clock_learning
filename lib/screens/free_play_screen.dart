@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:clock_learning/utils/minute_reading.dart';
 import 'package:clock_learning/widgets/responsive_clock.dart';
 import 'package:clock_learning/widgets/clock_controller.dart';
 import 'package:clock_learning/models/level.dart';
@@ -143,7 +144,7 @@ class _FreePlayScreenState extends State<FreePlayScreen>
                         final hour = _controller.getCurrentHour();
                         final minute = _controller.getCurrentMinute();
                         final timeText =
-                            '$hourじ${minute == 0 ? 'ちょうど' : '$minuteふん'}';
+                            '$hourじ${minute == 0 ? 'ちょうど' : minuteLabel(minute)}';
                         return Text(
                           timeText,
                           style: TextStyle(

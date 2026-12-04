@@ -73,8 +73,8 @@ class LevelSelectScreen extends StatelessWidget {
                     color: const Color(0xFFC62828),
                     levelName: 'むずかしい',
                     description: isReading
-                        ? '◯じ◯ふんをよむ\n（1ふんごと）'
-                        : '◯じ◯ふんをあわせる\n（1ふんごと）',
+                        ? '◯じ◯ふんをよむ\n（1ぷんごと）'
+                        : '◯じ◯ふんをあわせる\n（1ぷんごと）',
                     isLocked: !isPremium,
                     onTap: isPremium
                         ? () => _navigate(context, Level.hard, isReading)
