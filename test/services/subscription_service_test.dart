@@ -175,6 +175,16 @@ void main() {
     await _waitUntilLoaded(service);
   }
 
+  /// 起動時点では有効な権利がある有料ユーザーとして作る。
+  /// 起動後の復元ではストアが何も返さない状態に戻す（各テストで上書きする）。
+  Future<void> createPremiumService() async {
+    iap.restoredOnRestore = [
+      _purchase(kMonthlySubId, PurchaseStatus.restored),
+    ];
+    await createService(cachedPremium: true);
+    iap.restoredOnRestore = [];
+  }
+
   Future<bool?> storedPremium() async =>
       (await SharedPreferences.getInstance()).getBool('is_premium');
 
@@ -219,18 +229,51 @@ void main() {
     });
 
     test('端末に保存済みのプレミアム状態を読み込む', () async {
+      // ストアに確認できない環境でも、保存済みの状態はそのまま使う
+      iap.available = false;
       await createService(cachedPremium: true);
 
       expect(service.isPremium, isTrue);
     });
 
-    test('起動時の自動復元では、結果が空でも保存済みの権利を取り消さない', () async {
-      // オフライン起動などで復元結果が空でも、有料ユーザーを締め出さない
+    test('起動時の復元で有効な権利が無ければ、保存済みのプレミアムを解除する（解約・期限切れ）', () async {
+      // StoreKit 2 の復元は「いま有効な権利」（Transaction.currentEntitlements）だけを返す。
+      // 解約して期限が切れたユーザーは空になるので、起動時に解除する。
       await createService(cachedPremium: true);
 
       expect(iap.restoreCalls, 1, reason: '起動時に復元を試みる（Apple の要件）');
+      expect(service.isPremium, isFalse);
+      expect(await storedPremium(), isFalse);
+      expect(service.purchaseError, isNull, reason: '起動時はエラーを表示しない');
+    });
+
+    test('起動時の復元で有効な権利があれば、プレミアムのまま', () async {
+      iap.restoredOnRestore = [
+        _purchase(kYearlySubId, PurchaseStatus.restored),
+      ];
+      await createService(cachedPremium: true);
+
       expect(service.isPremium, isTrue);
       expect(await storedPremium(), isTrue);
+    });
+
+    test('通信できない状態で起動したら、復元が空でも保存済みの権利を取り消さない', () async {
+      // 機内モード起動: 復元は空のまま終わるが、それは「権利なし」の証拠にならない
+      iap.productQueryFails = true;
+      await createService(cachedPremium: true);
+
+      expect(service.isPremium, isTrue, reason: '有料ユーザーを締め出さない');
+      expect(await storedPremium(), isTrue);
+      expect(service.purchaseError, isNull, reason: '起動時はエラーを表示しない');
+    });
+
+    test('起動時の復元が通信エラーで失敗しても、権利は取り消さずエラーも出さない', () async {
+      iap.restoreThrows = true;
+      await createService(cachedPremium: true);
+
+      expect(service.isPremium, isTrue);
+      expect(service.purchaseError, isNull);
+      expect(service.isLoading, isFalse);
     });
   });
 
@@ -375,7 +418,7 @@ void main() {
 
     test('対象商品が1件も復元されなければプレミアムを解除する（別アカウントでの復元など）', () async {
       // 端末のキャッシュだけが有料のまま残っている状態
-      await createService(cachedPremium: true);
+      await createPremiumService();
       expect(service.isPremium, isTrue);
 
       await service.restorePurchases();
@@ -386,7 +429,7 @@ void main() {
     });
 
     test('対象外の商品しか復元されなければ、やはり解除する', () async {
-      await createService(cachedPremium: true);
+      await createPremiumService();
       iap.restoredOnRestore = [
         _purchase('some_other_product', PurchaseStatus.restored),
       ];
@@ -408,7 +451,7 @@ void main() {
     });
 
     test('通信エラーで復元に失敗しても権利は取り消さない', () async {
-      await createService(cachedPremium: true);
+      await createPremiumService();
       // 起動時の自動復元は成功させ、ユーザー操作の復元だけ失敗させる
       iap.restoreThrows = true;
 
@@ -423,7 +466,7 @@ void main() {
     test('通信できない状態で復元が空のまま終わっても、権利は取り消さない', () async {
       // 機内モード: restorePurchases() は例外を投げず、購入イベントも届かずに終わる。
       // 「イベントなし」を「権利なし」と取り違えて有料ユーザーを締め出さないこと。
-      await createService(cachedPremium: true);
+      await createPremiumService();
       iap.productQueryFails = true;
 
       await service.restorePurchases();
@@ -435,7 +478,7 @@ void main() {
     });
 
     test('通信できる状態で空の復元なら、これまでどおり解除する', () async {
-      await createService(cachedPremium: true);
+      await createPremiumService();
       iap.productQueryFails = false;
 
       await service.restorePurchases();

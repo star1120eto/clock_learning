@@ -80,8 +80,9 @@ class SubscriptionService extends ChangeNotifier {
 
     await _loadProducts();
 
-    // 以前の購入を復元（Appleの要件：アプリ起動時に復元を試みる）
-    await _iap.restorePurchases();
+    // 以前の購入を復元し、いま有効な権利があるかを確かめる（Apple の要件：起動時に復元を試みる）。
+    // 解約・期限切れで権利が無くなっていれば、ここで保存済みのプレミアムを解除する。
+    await _syncEntitlements(showErrors: false);
 
     _isLoading = false;
     notifyListeners();
@@ -145,16 +146,24 @@ class SubscriptionService extends ChangeNotifier {
 
   /// 以前の購入を復元する（Apple審査要件: Restore Purchases ボタン必須）
   ///
-  /// 復元の結果、対象商品の購入が1件も見つからなかった場合は
-  /// キャッシュしている `is_premium` を false に戻す。
-  /// 別の Apple ID / Google アカウントに切り替えた場合や、
-  /// 端末側のキャッシュだけが残っている場合に権利が残り続けるのを防ぐ。
+  /// 有効な権利が1件も見つからなかった場合は、キャッシュしている `is_premium` を
+  /// false に戻す。詳細は [_syncEntitlements] を参照。
+  Future<void> restorePurchases() => _syncEntitlements(showErrors: true);
+
+  /// ストアに問い合わせて、いま有効な権利があるかでプレミアム状態を合わせる。
   ///
-  /// 注意: StoreKit 1 の復元は失効済みトランザクションも返し得るため、
-  /// これだけでは「解約・期限切れ」を確実に検知できない。
-  /// 正確な有効期限の判定にはサーバー側でのレシート検証が必要。
-  Future<void> restorePurchases() async {
-    _purchaseError = null;
+  /// StoreKit 2（in_app_purchase_storekit 0.4.0 以降の既定）の復元は
+  /// `Transaction.currentEntitlements`、つまり**いま有効な権利だけ**を返す。
+  /// 解約して期限が切れた購入や返金された購入は返らないので、
+  /// 「対象商品が1件も届かない」ことを「権利なし」と見なして解除できる。
+  /// 別の Apple ID に切り替えた場合や、端末側のキャッシュだけが残っている場合も同じ。
+  ///
+  /// ただし通信できないときも StoreKit は例外なく空で終わることがあるため、
+  /// ストアに実際に接続できたことを確かめた場合だけ解除する。
+  ///
+  /// [showErrors] が false（起動時の自動確認）のときは、失敗してもエラーを表示しない。
+  Future<void> _syncEntitlements({required bool showErrors}) async {
+    if (showErrors) _purchaseError = null;
     _sawEntitlementDuringRestore = false;
     try {
       await _iap.restorePurchases();
@@ -163,21 +172,21 @@ class SubscriptionService extends ChangeNotifier {
       await Future.delayed(_restoreSettleDelay);
 
       if (!_sawEntitlementDuringRestore && _isPremium) {
-        // StoreKit は通信できないときも、例外を出さず購入イベントなしで復元を終える
-        // ことがある。「イベントなし」を「権利なし」と見なすと、機内モードで復元を
-        // 押した有料ユーザーを締め出してしまう。ストアに実際に接続できたことを
-        // 確認できた場合だけ解除する。
+        // 「イベントなし」を「権利なし」と見なすと、機内モードで復元した有料ユーザーを
+        // 締め出してしまう。ストアに実際に接続できたことを確認できた場合だけ解除する。
         if (await _canReachStore()) {
           await _setPremium(false);
-        } else {
+        } else if (showErrors) {
           _purchaseError = 'こうにゅうのふくげんにしっぱいしました';
           notifyListeners();
         }
       }
     } catch (e) {
       // 通信エラー等では権利を取り消さない（誤って有料ユーザーを締め出さないため）
-      _purchaseError = 'こうにゅうのふくげんにしっぱいしました';
-      notifyListeners();
+      if (showErrors) {
+        _purchaseError = 'こうにゅうのふくげんにしっぱいしました';
+        notifyListeners();
+      }
     }
   }
 
