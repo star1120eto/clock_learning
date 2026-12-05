@@ -247,15 +247,15 @@ Debug / Release / Profile の 3 箇所とも `"1,2"` → **`"1"`（iPhone のみ
 
 **音源を配置したら `kAudioFeatureEnabled` の既定値を `true` にするだけで復活する。**
 
-> 📌 `assets/animations/` も空のまま。Lottie を使わないなら `pubspec.yaml` から
-> `lottie` 依存を削除するとバイナリサイズが減る（#52）。
+> ✅ 未使用だった `lottie` 依存と空の `assets/animations/` は `pubspec.yaml` から削除済み（#52）。
 
-### A-11. 🟢 起動画面が Flutter デフォルト（未対応）
+### A-11. ✅ 起動画面（iOS）
 
 > 📋 Issue: #51
 
-`ios/Runner/Assets.xcassets/LaunchImage.imageset/` はテンプレートのまま。
-画像素材が必要なため未対応。
+`LaunchScreen.storyboard` の背景をシード色 `#1565C0` にし、
+`LaunchImage.imageset` を角丸のアプリアイコン（160pt、1x/2x/3x）に差し替え済み。
+Android の `launch_background.xml` は白のまま。
 
 ### A-12. ✅ Web 版メタデータ
 
@@ -537,5 +537,5 @@ App Store Connect → ユーザーとアクセス → Sandbox テスターを作
 | 9 | `web/index.html`, `web/manifest.json` | メタデータの日本語化 | ✅ |
 | 10 | `lib/services/subscription_service.dart` | 復元時に権利を取り消す経路を追加 | 🟡 一部（サーバー検証は未対応） |
 | 11 | `assets/audio/` | 音源追加、または音声トグルの非表示化 | 🟢 未対応（素材が必要） |
-| 12 | `ios/.../LaunchImage.imageset` | 起動画面の差し替え | 🟢 未対応（素材が必要） |
+| 12 | `ios/.../LaunchImage.imageset` | 起動画面の差し替え | ✅ |
 | 13 | `TARGETED_DEVICE_FAMILY` | iPad 対応の可否 | 🟡 判断待ち |
