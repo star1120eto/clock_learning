@@ -15,12 +15,11 @@ import 'package:clock_learning/utils/performance_monitor.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // 向きの制御: iPhone は縦向き固定、iPad は縦横すべて許可
-  final view = WidgetsBinding.instance.platformDispatcher.views.first;
-  final shortestSide = view.physicalSize.shortestSide / view.devicePixelRatio;
-  await SystemChrome.setPreferredOrientations(
-    preferredOrientationsFor(shortestSide),
-  );
+  // 向きの制御: iPhone は縦向き固定、iPad は縦横すべて許可。
+  // iPhone Duo を開く・閉じると画面サイズが変わるので、そのたびに決め直す。
+  final orientationObserver = OrientationPolicyObserver();
+  WidgetsBinding.instance.addObserver(orientationObserver);
+  await orientationObserver.applyCurrent();
 
   // パフォーマンス監視を開始（デバッグモードのみ）
   if (kDebugMode) {
