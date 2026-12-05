@@ -32,6 +32,12 @@ class _FakeIap implements InAppPurchase {
   /// （機内モードなど。`restorePurchases()` 自体は例外なく終わる場合がある）。
   bool productQueryFails = false;
 
+  /// 設定すると `queryProductDetails()` がこの完了まで返らない（ストア応答の遅延を再現）。
+  Completer<void>? productQueryGate;
+
+  /// 設定すると `restorePurchases()` が購入を流した後、この完了まで返らない。
+  Completer<void>? restoreGate;
+
   /// `buyNonConsumable()` が返す値。`buyThrows` が `true` なら例外を投げる。
   bool buyResult = true;
   bool buyThrows = false;
@@ -57,6 +63,8 @@ class _FakeIap implements InAppPurchase {
   Future<ProductDetailsResponse> queryProductDetails(
     Set<String> identifiers,
   ) async {
+    final gate = productQueryGate;
+    if (gate != null) await gate.future;
     if (productQueryFails) {
       return ProductDetailsResponse(
         productDetails: const [],
@@ -88,6 +96,8 @@ class _FakeIap implements InAppPurchase {
     restoreCalls++;
     if (restoreThrows) throw Exception('network down');
     if (restoredOnRestore.isNotEmpty) emit(restoredOnRestore);
+    final gate = restoreGate;
+    if (gate != null) await gate.future;
   }
 
   // 使わないメンバー（buyConsumable / countryCode / getPlatformAddition）は未実装でよい
@@ -486,6 +496,49 @@ void main() {
 
       expect(service.isPremium, isFalse);
       expect(service.purchaseError, isNull);
+    });
+
+    test('接続確認を待つ間に権利が届いたら、解除しない', () async {
+      // 復元結果が遅れて届き、接続確認（queryProductDetails）の最中にプレミアムが付く場合
+      await createPremiumService();
+      final gate = Completer<void>();
+      iap.productQueryGate = gate;
+
+      final restoring = service.restorePurchases();
+      await _flush();
+      iap.emit([_purchase(kMonthlySubId, PurchaseStatus.restored)]);
+      await _flush();
+      gate.complete();
+      await restoring;
+      await _flush();
+
+      expect(service.isPremium, isTrue, reason: '遅れて届いた権利を上書きで消さない');
+      expect(await storedPremium(), isTrue);
+    });
+
+    test('復元が重なったとき、古い呼び出しは解除しない', () async {
+      await createPremiumService();
+      // 先行の呼び出し: 権利は届くが、ストアの応答待ちで止まる
+      final gate = Completer<void>();
+      iap.restoredOnRestore = [
+        _purchase(kMonthlySubId, PurchaseStatus.restored),
+      ];
+      iap.restoreGate = gate;
+      final first = service.restorePurchases();
+      await _flush();
+
+      // 後続の呼び出し: 通信エラーで失敗する（解除しない）
+      iap.restoredOnRestore = [];
+      iap.restoreGate = null;
+      iap.restoreThrows = true;
+      await service.restorePurchases();
+
+      gate.complete();
+      await first;
+      await _flush();
+
+      expect(service.isPremium, isTrue, reason: '後続の呼び出しでフラグが消えても誤って解除しない');
+      expect(await storedPremium(), isTrue);
     });
 
     test('復元を始めるときに前回のエラー表示を消す', () async {

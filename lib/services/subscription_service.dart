@@ -23,6 +23,10 @@ class SubscriptionService extends ChangeNotifier {
   /// ユーザー操作による復元中に、対象商品の購入が1件でも流れてきたか
   bool _sawEntitlementDuringRestore = false;
 
+  /// [_syncEntitlements] の呼び出し世代。起動時の確認とボタンでの復元が重なったとき、
+  /// 最新の呼び出しだけが解除できるようにする（古い呼び出しは解除しない）。
+  int _syncGeneration = 0;
+
   bool get isPremium => _isPremium;
   bool get isLoading => _isLoading;
   bool get storeAvailable => _storeAvailable;
@@ -164,6 +168,7 @@ class SubscriptionService extends ChangeNotifier {
   /// [showErrors] が false（起動時の自動確認）のときは、失敗してもエラーを表示しない。
   Future<void> _syncEntitlements({required bool showErrors}) async {
     if (showErrors) _purchaseError = null;
+    final generation = ++_syncGeneration;
     _sawEntitlementDuringRestore = false;
     try {
       await _iap.restorePurchases();
@@ -175,7 +180,10 @@ class SubscriptionService extends ChangeNotifier {
         // 「イベントなし」を「権利なし」と見なすと、機内モードで復元した有料ユーザーを
         // 締め出してしまう。ストアに実際に接続できたことを確認できた場合だけ解除する。
         if (await _canReachStore()) {
-          await _setPremium(false);
+          // 接続確認を待つ間に権利が届いた場合や、後から別の確認が始まった場合は解除しない
+          if (!_sawEntitlementDuringRestore && generation == _syncGeneration) {
+            await _setPremium(false);
+          }
         } else if (showErrors) {
           _purchaseError = 'こうにゅうのふくげんにしっぱいしました';
           notifyListeners();
