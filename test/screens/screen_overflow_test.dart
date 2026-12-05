@@ -31,6 +31,10 @@ const _viewports = <String, ui.Size>{
   'iPhone SE 320x568': ui.Size(320, 568),
   'iPhone 375x667': ui.Size(375, 667),
   'iPhone Pro Max 430x932': ui.Size(430, 932),
+  // iPhone Duo（折りたたみ）。閉じた外側ディスプレイは縦幅が短い。
+  'iPhone Duo outer 466x678': ui.Size(466, 678),
+  'iPhone Duo inner portrait 626x890': ui.Size(626, 890),
+  'iPhone Duo inner landscape 890x626': ui.Size(890, 626),
   'iPad portrait 768x1024': ui.Size(768, 1024),
   'iPad mini portrait 744x1133': ui.Size(744, 1133),
   'iPad Pro 11 portrait 834x1194': ui.Size(834, 1194),
