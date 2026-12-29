@@ -111,17 +111,16 @@ class PaywallScreen extends StatelessWidget {
                             style: TextStyle(fontSize: 15),
                           ),
                         ),
-                        // 法的リンク（App Store / Google Play 要件）
+                        // 法的リンク（App Store 要件）
                         _buildLegalLinks(),
                         const SizedBox(height: 16),
                         // サブスクリプション説明文（Apple審査要件 3.1.2）
                         const Text(
                           'プレミアムプランは自動更新のサブスクリプションです。'
-                          '料金は購入確定時に Apple ID / Google アカウントに請求されます。'
+                          '料金は購入確定時に Apple ID に請求されます。'
                           '期間終了の24時間以上前に自動更新を解除しない限り、'
                           '同じ期間・同じ料金で自動的に更新されます。'
-                          '解約は、iOS は「設定 > ユーザー名 > サブスクリプション」、'
-                          'Android は「Google Play > お支払いと定期購入」から行えます。',
+                          '解約は「設定 > ユーザー名 > サブスクリプション」から行えます。',
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             color: Colors.grey,
