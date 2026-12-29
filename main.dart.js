@@ -45080,7 +45080,7 @@ $1(a){return B.a46},
 $S:350}
 A.xA.prototype={
 J(a){var s=null
-return A.ayX(A.b([new A.Aq(B.a3d,new A.asT(a),s,s,s,s,B.o,s,!1,s,!0,s,B.Qh,s)],t.p),B.aq,B.a0O,B.JB,!1,B.a0z)}}
+return A.ayX(A.b([new A.Aq(B.a3d,new A.asT(a),s,s,s,s,B.o,s,!1,s,!0,s,B.Qh,s)],t.p),B.aq,B.a0O,B.JB,!1,B.a0y)}}
 A.asT.prototype={
 $0(){return A.cF(this.a,!1).eu()},
 $S:0}
@@ -45236,7 +45236,7 @@ if(n!=null)o.push(new A.br(B.oN,A.aP(n,l,l,l,B.Y5,B.ae,l),l))
 o.push(A.mp(B.a19,new A.aet(q,a,b),l))
 o.push(q.a5m())
 o.push(B.bv)
-o.push(B.a0y)
+o.push(B.a0A)
 o.push(B.fH)
 s=A.b([new A.DZ(s,new A.Av(r,l),B.b2,220,!0,l),new A.R5(new A.l9(new A.br(B.Ig,A.c8(o,B.cG,B.x,B.u),l),720,!1,l),l)],p)
 return A.js(l,l,new A.LG(s,B.a7,!1,l,l,B.jl,l,!1,l,0,l,l,B.fJ,B.a1,l,l,B.H,B.ap,l),!1)},
@@ -46608,7 +46608,7 @@ s=A.fy(A.c7(p,new A.ll(!0,A.aP(n+" \u2212 "+s+" = ?",p,p,p,B.a_h,p,p),p),!1,p,p,
 n=A.b([$.aJF(),new A.NJ(3,p)],t.VS)
 o=A.aEq(p,B.Qa,p,p,p,p,p,p,!0,p,p,p,p,p,q.x?"\u7b54\u3048\u304c\u9055\u3044\u307e\u3059\uff08\u6b8b\u308a "+(3-o)+" \u56de\uff09":p,p,p,p,p,p,p,p,p,p,p,p,p,p,p,p,p,"\u7b54\u3048\u3092\u5165\u529b",p,p,p,p,p,p,p,p,p,!0,!0,!1,p,p,p,p,p,p,p,p,p,p,p,p,p,p)
 r=t.p
-n=A.c8(A.b([B.a0A,B.fG,s,B.bv,new A.Ex(q.d,o,B.Bs,B.BB,B.ae,!0,B.Vk,B.Vl,!0,new A.asw(q),n,!0,p),B.ee,new A.Vn(q.gadF(),q.gadD(),p)],r),B.b3,B.x,B.br)
+n=A.c8(A.b([B.a0z,B.fG,s,B.bv,new A.Ex(q.d,o,B.Bs,B.BB,B.ae,!0,B.Vk,B.Vl,!0,new A.asw(q),n,!0,p),B.ee,new A.Vn(q.gadF(),q.gadD(),p)],r),B.b3,B.x,B.br)
 return A.ayX(A.b([A.mp(B.BG,new A.asx(a),p),A.k3(B.a0X,q.gaea(),p)],r),p,n,p,!0,B.a0V)}}
 A.asu.prototype={
 $0(){var s=this.a.d
@@ -98004,11 +98004,11 @@ B.a0u=new A.b9("\u3059\u3079\u3066\u306e\u30ec\u30d9\u30eb\u304c\u3054\u5229\u75
 B.a0v=new A.b9("\u30ec\u30d9\u30eb\u3079\u3064\u3057\u3093\u3061\u3087\u304f",null,B.fM,null,null,null,null,null,null)
 B.XE=new A.m(!0,B.b2,null,null,null,null,30,B.D,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
 B.a0w=new A.b9("\u304a\u308f\u3063\u305f\u3088\uff01",null,B.XE,null,null,null,null,null,null)
-B.Yq=new A.m(!0,B.b5,null,null,null,null,11,null,null,null,null,null,1.5,null,null,null,null,null,null,null,null,null,null,null,null,null)
-B.a0y=new A.b9("\u30d7\u30ec\u30df\u30a2\u30e0\u30d7\u30e9\u30f3\u306f\u81ea\u52d5\u66f4\u65b0\u306e\u30b5\u30d6\u30b9\u30af\u30ea\u30d7\u30b7\u30e7\u30f3\u3067\u3059\u3002\u6599\u91d1\u306f\u8cfc\u5165\u78ba\u5b9a\u6642\u306b Apple ID / Google \u30a2\u30ab\u30a6\u30f3\u30c8\u306b\u8acb\u6c42\u3055\u308c\u307e\u3059\u3002\u671f\u9593\u7d42\u4e86\u306e24\u6642\u9593\u4ee5\u4e0a\u524d\u306b\u81ea\u52d5\u66f4\u65b0\u3092\u89e3\u9664\u3057\u306a\u3044\u9650\u308a\u3001\u540c\u3058\u671f\u9593\u30fb\u540c\u3058\u6599\u91d1\u3067\u81ea\u52d5\u7684\u306b\u66f4\u65b0\u3055\u308c\u307e\u3059\u3002\u89e3\u7d04\u306f\u3001iOS \u306f\u300c\u8a2d\u5b9a > \u30e6\u30fc\u30b6\u30fc\u540d > \u30b5\u30d6\u30b9\u30af\u30ea\u30d7\u30b7\u30e7\u30f3\u300d\u3001Android \u306f\u300cGoogle Play > \u304a\u652f\u6255\u3044\u3068\u5b9a\u671f\u8cfc\u5165\u300d\u304b\u3089\u884c\u3048\u307e\u3059\u3002",null,B.Yq,B.ae,null,null,null,null,null)
-B.a0z=new A.b9("\u30d7\u30ec\u30df\u30a2\u30e0\u30d7\u30e9\u30f3\u3067 \u3042\u305d\u3079\u308b\u3088",null,B.mm,B.ae,null,null,null,null,null)
+B.a0y=new A.b9("\u30d7\u30ec\u30df\u30a2\u30e0\u30d7\u30e9\u30f3\u3067 \u3042\u305d\u3079\u308b\u3088",null,B.mm,B.ae,null,null,null,null,null)
 B.ZA=new A.m(!0,null,null,null,null,null,14,null,null,null,null,null,1.5,null,null,null,null,null,null,null,null,null,null,null,null,null)
-B.a0A=new A.b9("\u3053\u306e\u5148\u306f\u4fdd\u8b77\u8005\u306e\u65b9\u5411\u3051\u306e\u5185\u5bb9\u3067\u3059\u3002\u304a\u5b50\u69d8\u306b\u3088\u308b\u8aa4\u64cd\u4f5c\u3092\u9632\u3050\u305f\u3081\u3001\u4e0b\u8a18\u306e\u8a08\u7b97\u306b\u304a\u7b54\u3048\u304f\u3060\u3055\u3044\u3002",null,B.ZA,null,null,null,null,null,null)
+B.a0z=new A.b9("\u3053\u306e\u5148\u306f\u4fdd\u8b77\u8005\u306e\u65b9\u5411\u3051\u306e\u5185\u5bb9\u3067\u3059\u3002\u304a\u5b50\u69d8\u306b\u3088\u308b\u8aa4\u64cd\u4f5c\u3092\u9632\u3050\u305f\u3081\u3001\u4e0b\u8a18\u306e\u8a08\u7b97\u306b\u304a\u7b54\u3048\u304f\u3060\u3055\u3044\u3002",null,B.ZA,null,null,null,null,null,null)
+B.Yq=new A.m(!0,B.b5,null,null,null,null,11,null,null,null,null,null,1.5,null,null,null,null,null,null,null,null,null,null,null,null,null)
+B.a0A=new A.b9("\u30d7\u30ec\u30df\u30a2\u30e0\u30d7\u30e9\u30f3\u306f\u81ea\u52d5\u66f4\u65b0\u306e\u30b5\u30d6\u30b9\u30af\u30ea\u30d7\u30b7\u30e7\u30f3\u3067\u3059\u3002\u6599\u91d1\u306f\u8cfc\u5165\u78ba\u5b9a\u6642\u306b Apple ID \u306b\u8acb\u6c42\u3055\u308c\u307e\u3059\u3002\u671f\u9593\u7d42\u4e86\u306e24\u6642\u9593\u4ee5\u4e0a\u524d\u306b\u81ea\u52d5\u66f4\u65b0\u3092\u89e3\u9664\u3057\u306a\u3044\u9650\u308a\u3001\u540c\u3058\u671f\u9593\u30fb\u540c\u3058\u6599\u91d1\u3067\u81ea\u52d5\u7684\u306b\u66f4\u65b0\u3055\u308c\u307e\u3059\u3002\u89e3\u7d04\u306f\u300c\u8a2d\u5b9a > \u30e6\u30fc\u30b6\u30fc\u540d > \u30b5\u30d6\u30b9\u30af\u30ea\u30d7\u30b7\u30e7\u30f3\u300d\u304b\u3089\u884c\u3048\u307e\u3059\u3002",null,B.Yq,B.ae,null,null,null,null,null)
 B.a0B=new A.b9("\u23f0",null,B.Bz,null,null,null,null,null,null)
 B.a0D=new A.b9("\u30c7\u30fc\u30bf\u304c\u3053\u308f\u308c\u3066\u3044\u307e\u3059",null,null,null,null,null,null,null,null)
 B.a0E=new A.b9("\u30d7\u30e9\u30a4\u30d0\u30b7\u30fc\u30dd\u30ea\u30b7\u30fc",null,B.eg,null,null,null,null,null,null)
